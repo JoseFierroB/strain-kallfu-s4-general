@@ -1,0 +1,32 @@
+{
+  manifest_version: "0.1.0",
+  config_schema: {
+    type: "object",
+    properties: {
+      nebius_api_key: { type: "string", secret: true },
+      openai_api_key: { type: "string", secret: true }
+    },
+    required: ["openai_api_key", "nebius_api_key"],
+    additionalProperties: false
+  },
+  program: {
+    image: "ghcr.io/josefierrob/strain-kallfu-s4-general:main",
+    entrypoint: ["python", "purple_server.py", "--host", "0.0.0.0", "--port", "9009"],
+    env: {
+      NEBIUS_API_KEY: "${config.nebius_api_key}",
+      OPENAI_API_KEY: "${config.openai_api_key}"
+    },
+    network: {
+      endpoints: [
+        { name: "a2a", port: 9009 }
+      ]
+    }
+  },
+  provides: {
+    a2a: { kind: "a2a", endpoint: "a2a" }
+  },
+  exports: { a2a: "a2a" },
+  metadata: {
+    participant_roles: ["agent"]
+  }
+}
